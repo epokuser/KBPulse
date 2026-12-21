@@ -12,6 +12,7 @@
 		4FF354AF27209F3D00F7F65E /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FF354AE27209F3D00F7F65E /* main.m */; };
 		4FF354D82720D3B500F7F65E /* KBPPulseManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FF354D72720D3B500F7F65E /* KBPPulseManager.m */; };
 		4FF354DD2720DAC400F7F65E /* KBPAnimator.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FF354DC2720DAC400F7F65E /* KBPAnimator.m */; };
+		A10000012721000100000001 /* LOGO.png in Resources */ = {isa = PBXBuildFile; fileRef = 4FF3559427221FBA00F7F65E /* LOGO.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -24,6 +25,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 1;
 		};
+		A10000022721000100000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000012721000100000001 /* LOGO.png in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -101,6 +103,7 @@
 			buildPhases = (
 				4FF354A727209F3D00F7F65E /* Sources */,
 				4FF354A827209F3D00F7F65E /* Frameworks */,
+				A10000022721000100000002 /* Resources */,
 				4FF354A927209F3D00F7F65E /* CopyFiles */,
 			);
 			buildRules = (
@@ -110,7 +113,7 @@
 			name = KBPulse;
 			productName = kbbright;
 			productReference = 4FF354AB27209F3D00F7F65E /* KBPulse */;
-			productType = "com.apple.product-type.tool";
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -280,8 +283,12 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = KBPulse;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ethanrdoesmc.kbpulse2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				WRAPPER_EXTENSION = app;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
 			name = Debug;
@@ -295,8 +302,12 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = KBPulse;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ethanrdoesmc.kbpulse2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				WRAPPER_EXTENSION = app;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
 			name = Release;

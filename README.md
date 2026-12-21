@@ -1,5 +1,4 @@
 <img style="display:inline-block;" src="LOGO.png" alt="KBPulse" width="100" height="100">
-
 # KBPulse
 Pulse the backlight on your Mac keyboard
 
@@ -8,30 +7,20 @@ Pulse the backlight on your Mac keyboard
 ## Compatibility
 KBPulse should work on any MacBook running a version of macOS that has CoreBrightness.framework. I've confirmed that CoreBrightness exists in 10.13+, and probably even before then.
 
-I have personally tested this on a 2020 M1 MacBook Pro 13" with Touch Bar. But CoreBrightness is a very abstract high-level framework and I'm willing to bet it works with *every* MacBook regardless of hardware.
+This has been tested on select MacBook hardware. CoreBrightness support varies by Mac model and macOS version.
 
-## Installation
-I am struggling to understand GitHub Actions. In the meantime, just build it. As long as you have Xcode, it won't take more than two clicks.
+## Installation and use
+Open `KBPulse.app` in Finder. The app has Configure and Stats tabs. In Configure, choose a profile, paste or edit its JSON, then click **Save profile**. Both Control and Command shortcuts work in the JSON editor. Use **＋** to start a new profile; new profiles are numbered `Custom1`, `Custom2`, and so on. Double-click a profile tab to rename it. The **start** button runs the selected animation; it changes to **stop** while running. Closing the window or pressing Control+Q hides the configurator and leaves KBPulse in the menu bar. Use the menu bar item to show the window or quit the app.
+
+Profiles live in `KBPulse.app/Contents/Resources/Profiles`, so copying the app bundle carries its profiles with it. The bundle must be writable for profile changes to persist. If macOS or your install location makes it read-only, move the app to a writable folder (such as Applications in your user account) before saving.
 
 ## Building
-The private header files are already included for you. Simply download the project and open it in Xcode. Then, press Cmd-R or click Run. 
+The Xcode project is configured as a macOS application target. Open `KBPulse.xcodeproj` in Xcode and build the KBPulse scheme. A ready-to-open `KBPulse.app` is included at the project root.
 
-You can also open the build products folder and copy the binary to a directory of your choice. 
+KBPulse uses Apple's private CoreBrightness framework. Keyboard backlight access depends on the Mac model and macOS version; the project has been tested on select MacBook hardware.
 
-## Running
-KBPulse has one optional launch argument: the name of the theme (without the path or extension). If you do not provide a launch argument, Yawn will be used.
-
-```sh
-$ ./kbpulse
-```
-
-```sh
-$ ./kbpulse Yawn
-```
-
-## Configuration
-Configuration files (.json) are stored in `~/Documents/KBPulse`. (This location will likely change in the future.) Yawn.json is the default theme. Copy it to make your own.
-The array of animations is not limited to two animations. You can add as many as you want!
+## Profile format
+Each profile is JSON with a nonempty `Animations` array. Every animation needs `Brightness` from 0 to 1, `Fade Duration` in milliseconds, and `Delay` in milliseconds. `Name` is used as the profile's tab name. See `PROFILES.md` for field details.
 
 ### Yawn.json
 ```json

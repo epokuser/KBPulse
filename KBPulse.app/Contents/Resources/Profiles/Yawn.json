@@ -1,0 +1,9 @@
+{
+  "Name": "Yawn (default)",
+  "Version": "1.0.0",
+  "Description": "A calm breathing animation",
+  "Animations": [
+    { "Name": "Fade in", "Brightness": 1, "Fade Duration": 1200, "Delay": 250 },
+    { "Name": "Fade out", "Brightness": 0, "Fade Duration": 1200, "Delay": 250 }
+  ]
+}
