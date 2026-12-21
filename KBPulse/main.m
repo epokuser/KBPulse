@@ -17,6 +17,24 @@
 }
 @end
 
+@interface KBPGreenScroller : NSScroller
+@end
+@implementation KBPGreenScroller
+- (void)drawKnob {
+    NSRect knob=[self rectForPart:NSScrollerKnob];
+    if (NSIsEmptyRect(knob)) return;
+    CGFloat inset=1.0;
+    knob=NSInsetRect(knob,inset,inset);
+    NSBezierPath *shape=[NSBezierPath bezierPathWithRoundedRect:knob xRadius:MAX(2,MIN(knob.size.width,knob.size.height)/2) yRadius:MAX(2,MIN(knob.size.width,knob.size.height)/2)];
+    [[NSColor colorWithSRGBRed:116.0/255.0 green:178.0/255.0 blue:2.0/255.0 alpha:0.95] setFill]; [shape fill];
+}
+- (void)drawKnobSlotInRect:(NSRect)slotRect highlight:(BOOL)flag {
+    if (NSIsEmptyRect(slotRect)) return;
+    NSBezierPath *track=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(slotRect,1,1) xRadius:3 yRadius:3];
+    [[NSColor colorWithSRGBRed:116.0/255.0 green:178.0/255.0 blue:2.0/255.0 alpha:0.16] setFill]; [track fill];
+}
+@end
+
 @interface KBPTabChrome : NSView
 @property NSInteger activeTab;
 @property NSColor *accent;
@@ -70,6 +88,7 @@
 - (NSURL *)activeProfileURL { return [[[NSBundle mainBundle] bundleURL] URLByAppendingPathComponent:@"Contents/Resources/ActiveProfile.txt"]; }
 - (void)loadAnimationProfile { NSString *stored=[NSString stringWithContentsOfURL:[self activeProfileURL] encoding:NSUTF8StringEncoding error:nil]; stored=[stored stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]; if ([self.profiles containsObject:stored]) self.animationProfile=stored; else if ([self.profiles containsObject:@"Yawn.json"]) self.animationProfile=@"Yawn.json"; else self.animationProfile=self.profiles.firstObject; }
 - (NSColor *)green { return [NSColor colorWithCalibratedRed:0.35 green:1 blue:0.06 alpha:1]; }
+- (NSScroller *)greenScroller { KBPGreenScroller *scroller=[KBPGreenScroller new]; scroller.knobStyle=NSScrollerKnobStyleLight; return scroller; }
 - (NSTextField *)label:(NSString *)text size:(CGFloat)size color:(NSColor *)color {
     NSTextField *field = [NSTextField labelWithString:text]; field.font = [NSFont systemFontOfSize:size]; field.textColor = color; return field;
 }
@@ -94,20 +113,20 @@
     self.runButton=[NSButton buttonWithTitle:@"start" target:self action:@selector(toggleRun:)]; self.runButton.frame=NSMakeRect(700,25,170,56); self.runButton.bezelStyle=NSBezelStyleRounded; self.runButton.font=[NSFont systemFontOfSize:22 weight:NSFontWeightMedium]; self.runButton.contentTintColor=self.green; [self.root addSubview:self.runButton];
     [self installStatusItem];
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) { if ((event.modifierFlags & NSEventModifierFlagControl) && [event.charactersIgnoringModifiers.lowercaseString isEqualToString:@"q"]) { [self hideConfigurator:nil]; return nil; } return event; }];
-    [self refreshProfiles]; [self loadAnimationProfile]; [self showConfigure:nil]; [self.window makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES];
+    [self refreshProfiles]; [self loadAnimationProfile]; [self showConfigure:nil]; [self toggleRun:nil];
 }
 - (NSButton *)tab:(NSString *)title action:(SEL)action { NSButton *b=[NSButton buttonWithTitle:title target:self action:action]; b.bezelStyle=NSBezelStyleRegularSquare; b.font=[NSFont systemFontOfSize:26 weight:NSFontWeightMedium]; b.contentTintColor=self.green; return b; }
 - (void)line:(NSRect)frame { NSView *v=[[NSView alloc] initWithFrame:frame]; v.wantsLayer=YES; v.layer.backgroundColor=self.green.CGColor; [self.root addSubview:v]; }
 - (void)buildConfigure {
-    NSScrollView *scroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,370,795,55)]; scroll.hasHorizontalScroller=YES; scroll.hasVerticalScroller=NO; scroll.autohidesScrollers=YES; self.profileScroll=scroll; [self.configureView addSubview:scroll];
-    NSView *holder=[[NSView alloc] initWithFrame:NSMakeRect(0,0,795,50)]; scroll.documentView=holder;
-    NSButton *add=[NSButton buttonWithTitle:@"＋" target:self action:@selector(addProfile:)]; add.frame=NSMakeRect(805,375,45,40); add.contentTintColor=self.green; [self.configureView addSubview:add];
-    NSScrollView *editScroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,25,520,320)]; editScroll.hasVerticalScroller=YES; editScroll.borderType=NSBezelBorder; [self.configureView addSubview:editScroll];
+    NSScrollView *scroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,370,805,55)]; scroll.hasHorizontalScroller=YES; scroll.hasVerticalScroller=NO; scroll.autohidesScrollers=YES; scroll.scrollerStyle=NSScrollerStyleOverlay; scroll.horizontalScroller=[self greenScroller]; self.profileScroll=scroll; [self.configureView addSubview:scroll];
+    NSView *holder=[[NSView alloc] initWithFrame:NSMakeRect(0,0,805,50)]; scroll.documentView=holder;
+    NSButton *add=[NSButton buttonWithTitle:@"＋" target:self action:@selector(addProfile:)]; add.frame=NSMakeRect(812,375,38,40); add.contentTintColor=self.green; [self.configureView addSubview:add];
+    NSScrollView *editScroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,25,520,320)]; editScroll.hasVerticalScroller=YES; editScroll.scrollerStyle=NSScrollerStyleOverlay; editScroll.verticalScroller=[self greenScroller]; editScroll.borderType=NSBezelBorder; [self.configureView addSubview:editScroll];
     self.editor=[[KBPJSONTextView alloc] initWithFrame:NSMakeRect(0,0,500,320)]; self.editor.minSize=NSMakeSize(0,320); self.editor.maxSize=NSMakeSize(CGFLOAT_MAX,CGFLOAT_MAX); self.editor.verticallyResizable=YES; self.editor.font=[NSFont monospacedSystemFontOfSize:13 weight:NSFontWeightRegular]; self.editor.textColor=[NSColor whiteColor]; self.editor.backgroundColor=[NSColor colorWithCalibratedWhite:.13 alpha:1]; editScroll.documentView=self.editor;
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(editorDidChange:) name:NSTextDidChangeNotification object:self.editor];
     NSTextField *hint=[self label:@"Paste a KBPulse profile JSON here. Save stores it inside this app." size:13 color:self.green]; hint.frame=NSMakeRect(0,345,520,22); [self.configureView addSubview:hint];
     NSTextField *previewTitle=[self label:@"Animation steps" size:18 color:self.green]; previewTitle.frame=NSMakeRect(555,320,260,28); [self.configureView addSubview:previewTitle];
-    self.previewScroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(555,60,270,245)]; self.previewScroll.hasVerticalScroller=YES; self.previewScroll.hasHorizontalScroller=NO; self.previewScroll.autohidesScrollers=YES; self.previewScroll.borderType=NSNoBorder; [self.configureView addSubview:self.previewScroll];
+    self.previewScroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(555,60,270,245)]; self.previewScroll.hasVerticalScroller=YES; self.previewScroll.hasHorizontalScroller=NO; self.previewScroll.autohidesScrollers=YES; self.previewScroll.scrollerStyle=NSScrollerStyleOverlay; self.previewScroll.verticalScroller=[self greenScroller]; self.previewScroll.borderType=NSNoBorder; [self.configureView addSubview:self.previewScroll];
     self.preview=[[NSTextView alloc] initWithFrame:NSMakeRect(0,0,270,245)]; self.preview.editable=NO; self.preview.selectable=YES; self.preview.drawsBackground=NO; self.preview.font=[NSFont systemFontOfSize:15]; self.preview.textColor=[NSColor whiteColor]; self.preview.textContainerInset=NSMakeSize(4,8); self.preview.textContainer.widthTracksTextView=YES; self.preview.verticallyResizable=NO; self.preview.horizontallyResizable=NO; self.previewScroll.documentView=self.preview;
 }
 - (void)buildStats {
@@ -120,7 +139,7 @@
     if (!self.profiles.count) { NSDictionary *defaultProfile=@{@"Name":@"Yawn (default)",@"Version":@"1.0.0",@"Description":@"A calm breathing animation",@"Animations":@[@{@"Name":@"Fade in",@"Brightness":@1,@"Fade Duration":@1200,@"Delay":@250},@{@"Name":@"Fade out",@"Brightness":@0,@"Fade Duration":@1200,@"Delay":@250}]}; NSData *data=[NSJSONSerialization dataWithJSONObject:defaultProfile options:NSJSONWritingPrettyPrinted error:nil]; [data writeToURL:[dir URLByAppendingPathComponent:@"Yawn.json"] atomically:YES]; [self.profiles addObject:@"Yawn.json"]; }
     if (!self.selectedProfile || ![self.profiles containsObject:self.selectedProfile]) self.selectedProfile=self.profiles.firstObject;
     NSView *holder=self.profileScroll.documentView; [holder.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)]; self.profileIndicators=[NSMutableDictionary dictionary];
-    CGFloat x=8; for (NSString *name in self.profiles) { NSString *title=[name stringByDeletingPathExtension]; NSButton *b=[self tab:title action:@selector(selectProfile:)]; CGFloat width=MAX(95,title.length*15+30); b.frame=NSMakeRect(x,3,width,42); b.identifier=name; [holder addSubview:b]; NSView *indicator=[[NSView alloc] initWithFrame:NSMakeRect(x+8,0,width-16,3)]; indicator.wantsLayer=YES; [holder addSubview:indicator]; self.profileIndicators[name]=indicator; x+=width+10; } holder.frame=NSMakeRect(0,0,MAX(795,x),50);
+    CGFloat x=8; for (NSString *name in self.profiles) { NSString *title=[name stringByDeletingPathExtension]; NSButton *b=[self tab:title action:@selector(selectProfile:)]; CGFloat width=MAX(95,title.length*15+30); b.frame=NSMakeRect(x,3,width,42); b.identifier=name; [holder addSubview:b]; NSView *indicator=[[NSView alloc] initWithFrame:NSMakeRect(x+8,0,width-16,3)]; indicator.wantsLayer=YES; [holder addSubview:indicator]; self.profileIndicators[name]=indicator; x+=width+10; } holder.frame=NSMakeRect(0,0,MAX(805,x),50);
     [self updateProfileIndicators]; [self loadSelected];
 }
 - (void)loadSelected { if (!self.selectedProfile) return; self.loadingProfile=YES; NSURL *url=[[self profilesURL] URLByAppendingPathComponent:self.selectedProfile]; NSString *json=[NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:nil]; self.editor.string=json ?: @""; self.loadingProfile=NO; self.profileDirty=NO; [self updateProfileIndicators]; id data=[NSJSONSerialization JSONObjectWithData:[json dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil]; NSArray *animations=[data isKindOfClass:NSDictionary.class]?data[@"Animations"]:nil; NSMutableString *text=[NSMutableString string]; for (NSUInteger i=0;i<animations.count;i++) { NSDictionary *a=animations[i]; id brightness=a[@"Brightness"]?:@"?"; id fade=a[@"Fade Duration"]?:@"?"; id delay=a[@"Delay"]?:@"?"; [text appendFormat:@"Step %lu\nFade to brightness %@ over %@ ms\nSet brightness to %@\nDelay %@ ms\n\n",(unsigned long)i+1,brightness,fade,brightness,delay]; } if (!text.length) [text appendString:@"No animation steps found."]; self.preview.string=text; CGFloat contentHeight=MAX(245,animations.count*95.0+18); self.preview.frame=NSMakeRect(0,0,270,contentHeight); }
@@ -163,4 +182,4 @@
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender { [self hideConfigurator:nil]; return NO; }
 @end
 
-int main(int argc, const char * argv[]) { @autoreleasepool { NSApplication *app=[NSApplication sharedApplication]; KBPulseApp *delegate=[KBPulseApp new]; app.delegate=delegate; app.activationPolicy=NSApplicationActivationPolicyRegular; [app run]; } return 0; }
+int main(int argc, const char * argv[]) { @autoreleasepool { NSApplication *app=[NSApplication sharedApplication]; KBPulseApp *delegate=[KBPulseApp new]; app.delegate=delegate; app.activationPolicy=NSApplicationActivationPolicyAccessory; [app run]; } return 0; }
