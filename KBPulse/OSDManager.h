@@ -1,9 +1,3 @@
-//
-//  OSDManager.h
-//  KBPulse
-//
-//  Created by EthanRDoesMC on 10/20/21.
-//
 
 @interface OSDManager : NSObject
 

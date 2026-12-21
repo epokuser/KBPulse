@@ -33,9 +33,8 @@
 }
 
 +(void)modifyBacklightSettings {
-    printf("Disabling idle-dimming and auto-brightness\n");
-    [KBPPulseManager.brightnessClient setIdleDimTime:0 forKeyboard:1];
-    [KBPPulseManager.brightnessClient enableAutoBrightness:false forKeyboard:1];
+    printf("Disable idle-dimming and auto-brightness yourself \n");
+    
 }
 
 +(void)showBezel {
@@ -53,11 +52,13 @@
 }
 
 +(NSString *)configurationFile {
-    NSString * configuration = @"Yawn";
-    if ([NSProcessInfo.processInfo arguments][1]) {
-        configuration = [NSString stringWithFormat:@"/KBPulse/%@.json", NSProcessInfo.processInfo.arguments[1] ];
+    NSArray<NSString *> *arguments = [NSProcessInfo processInfo].arguments;
+
+    if (arguments.count > 1) {
+        return [NSString stringWithFormat:@"KBPulse/%@.json", arguments[1]];
     }
-    return configuration;
+
+    return @"KBPulse/Yawn.json";
 }
 
 - (id)init {

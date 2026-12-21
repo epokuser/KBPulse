@@ -1,9 +1,3 @@
-//
-//  KBPAnimator.m
-//  KBPulse
-//
-//  Created by EthanRDoesMC on 10/20/21.
-//
 
 #import "KBPAnimator.h"
 #import "KBPPulseManager.h"

@@ -1,9 +1,3 @@
-//
-//  KBPPulseManager.h
-//  KBPulse
-//
-//  Created by EthanRDoesMC on 10/20/21.
-//
 
 #import <Foundation/Foundation.h>
 #import "KeyboardBrightnessClient.h"

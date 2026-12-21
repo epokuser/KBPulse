@@ -1,9 +1,3 @@
-//
-//  KBPAnimation.h
-//  KBPulse
-//
-//  Created by EthanRDoesMC on 10/25/21.
-//
 
 #import <Cocoa/Cocoa.h>
 
